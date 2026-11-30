@@ -103,11 +103,12 @@ function extract_reddit_video_link(string $post_url)
 
     // Reddit's bot protection answers libcurl with a 403 "blocked by network
     // security" page regardless of cookies, but lets yt-dlp through. yt-dlp
-    // also resolves v.redd.it and /video/ share links, and -g prints the
-    // direct progressive video/audio files (ffmpeg's HLS demuxer mishandles
-    // this CDN's BYTERANGE playlists).
+    // also resolves v.redd.it and /video/ share links. The protocol filter
+    // makes -g print the direct progressive (DASH) video/audio files rather
+    // than HLS .m3u8 playlists: ffmpeg's HLS demuxer mishandles this CDN's
+    // BYTERANGE playlists, freezing video after the first segment.
     $config_sh = dirname(__FILE__) . '/config.sh';
-    $command = (is_readable($config_sh) ? '. ' . escapeshellarg($config_sh) . ' && ' : '') . 'yt-dlp --no-update -g -f ' . escapeshellarg('bestvideo+bestaudio/best');
+    $command = (is_readable($config_sh) ? '. ' . escapeshellarg($config_sh) . ' && ' : '') . 'yt-dlp --no-update -g -f ' . escapeshellarg('bestvideo[protocol^=http]+bestaudio[protocol^=http]/best[protocol^=http]/bestvideo+bestaudio/best');
     if ($reddit_cookies_file !== '') {
         $command .= ' --cookies ' . escapeshellarg($reddit_cookies_file);
     }
