@@ -30,4 +30,17 @@ function have_binary($name) {
 	$found = trim((string) shell_exec($prefix . 'command -v ' . escapeshellarg($name) . ' 2>&1'));
 	return ($found !== '' && strpos($found, 'not found') === false);
 }
+
+// Run a getconvert*.sh script in the background. Its stderr is appended to
+// <base>.error; if it exits non-zero (including when it cannot be executed at
+// all) the job is marked failed so clients stop waiting on "queued".
+function execute_async_shell_command($command, $base_path) {
+	if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+		system($command . " > NUL");
+		return;
+	}
+	$status_file = escapeshellarg($base_path . '.status');
+	$error_file = escapeshellarg($base_path . '.error');
+	exec("($command || echo failed > $status_file) > /dev/null 2>> $error_file &");
+}
 ?>

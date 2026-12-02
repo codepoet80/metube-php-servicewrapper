@@ -130,7 +130,7 @@ if ($server_id == '' || ($server_id != '' && strpos($request, $server_id) !== fa
         ));
     }
     else {
-        execute_async_shell_command($command);
+        execute_async_shell_command($command, $file_dir . $save);
         echo json_encode(array(
             'status' => 'ok',
             'target' => $target,
@@ -141,18 +141,6 @@ if ($server_id == '' || ($server_id != '' && strpos($request, $server_id) !== fa
 else
 {
     echo "{\"status\": \"error\", \"msg\": \"ERROR: Bad request content.\"}";
-}
-
-function execute_async_shell_command($command = null){
-    if(!$command){
-        throw new Exception("No command given");
-    }
-
-    if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') { // windows
-        system($command." > NUL");
-    } else {  //*nix - run in background with & and redirect output
-        exec($command . " > /dev/null 2>&1 &");
-    }
 }
 
 ?>
