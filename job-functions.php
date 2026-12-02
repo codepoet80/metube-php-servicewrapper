@@ -161,8 +161,8 @@ function get_target_status($target, $file_dir) {
         }
     }
 
-    // Read error if exists
-    if (file_exists($error_file)) {
+    // Read error if failed (successful runs leave ffmpeg's log in the error file)
+    if ($result['status'] === 'failed' && file_exists($error_file)) {
         $result['error'] = file_get_contents($error_file);
     }
 
